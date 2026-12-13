@@ -1,0 +1,741 @@
+@import url("https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+:root {
+  font-family: "Noto Serif SC", serif;
+  color: #fff8ec;
+  background: #10131b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.device-preview {
+  min-height: 100svh;
+  background: #10131b;
+}
+
+.storybook {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+}
+
+.night-background,
+.warm-background,
+.ambient-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.night-background {
+  z-index: -3;
+  background: #141b2c url("/Asset/Cuddles%20Beneath%20a%20Starry%20Moon.png") center / cover no-repeat;
+  filter: saturate(.78) brightness(.72);
+  transform: scale(1.015);
+}
+
+.night-background::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1118272b 0%, #0e13242e 48%, #221a1f63 100%);
+  content: "";
+}
+
+.warm-background {
+  z-index: -2;
+  opacity: 0;
+  background: #b2957d url("/assets/story-scene.png") center / 100% 100% no-repeat;
+}
+
+.ambient-glow {
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 48%, transparent 22%, #11172422 54%, #10131b80 100%);
+}
+
+.music-button {
+  position: absolute;
+  z-index: 20;
+  top: max(18px, env(safe-area-inset-top));
+  right: 18px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #fff9e0b3;
+  border-radius: 50%;
+  color: #fff8e9;
+  background: #17203882;
+  box-shadow: 0 4px 14px #080b1266, inset 0 0 0 3px #fff4dc17;
+  backdrop-filter: blur(5px);
+}
+
+.music-button svg {
+  width: 20px;
+  fill: currentColor;
+}
+
+.opening-copy {
+  position: absolute;
+  z-index: 5;
+  top: clamp(105px, 16vh, 145px);
+  width: 100%;
+  padding: 0 24px;
+  text-align: center;
+  text-shadow: 0 2px 8px #0b1022c9;
+  transition: opacity 700ms ease, transform 900ms ease;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #f3dec5;
+  font-size: 13px;
+  letter-spacing: .48em;
+}
+
+.opening-copy h1 {
+  margin: 0;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: clamp(38px, 10.8vw, 47px);
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: #efe1d0;
+  font-size: 13px;
+  letter-spacing: .12em;
+}
+
+.envelope-stage {
+  /*
+   * Card controls:
+   * --card-open-y: more negative moves the opened card up; less negative moves it down.
+   * --card-top: starting position inside the closed envelope.
+   * --card-width / --card-height: card dimensions before the whole envelope scales.
+   */
+  --card-open-y: -20%;
+  --card-open-x: 0%;
+  --card-top: 12%;
+  --card-width: 50%;
+  --card-height: 50%;
+  --envelope-open-angle: 0deg;
+  --pocket-front-deep: #eac9aadf;
+  --pocket-front-light: #f4dec4df;
+  position: absolute;
+  z-index: 7;
+  top: clamp(292px, 39vh, 340px);
+  left: 50%;
+  width: min(84vw, 326px);
+  aspect-ratio: 1.51;
+  transform: translateX(-50%) rotate(-1.5deg);
+  perspective: 1100px;
+  filter: drop-shadow(0 14px 18px #0c0a0d69);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+  --paper-texture: url("/assets/envelope-paper.png");
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid #d8b999;
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg, #f7dfc2df, #ebc9a6df)
+    var(--paper-texture) 50% 7% / 500% auto;
+  background-blend-mode: soft-light;
+  box-shadow:
+    inset 0 0 26px #a8764830,
+    inset 0 1px 0 #fff8e7;
+  transform-origin: 50% 0;
+}
+
+.flap-back {
+  position: absolute;
+  z-index: 2;
+  inset: -1px -1px 39%;
+  border-radius: 10px 10px 0 0;
+  background:
+    linear-gradient(160deg, #efd3b6df, #e7c5a4df),
+    var(--paper-texture) 50% 6% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+}
+
+.flap-front {
+  position: absolute;
+  z-index: 8;
+  inset: -1px -1px 37%;
+  border-radius: 10px 10px 0 0;
+  background:
+    linear-gradient(165deg, #f9ead5df 3%, #efd7bddf 86%),
+    var(--paper-texture) 50% 7% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow: inset 0 1px 0 #fffaf0;
+}
+
+.flap-front::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, #efd3b6df, #e7c5a4df),
+    var(--paper-texture) 50% 8% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: inherit;
+  content: "";
+  transform: translateZ(-1px) rotateY(180deg);
+  backface-visibility: visible;
+}
+
+.letter {
+  position: absolute;
+  /* Behind every front pocket panel; only the raised portion remains visible. */
+  z-index: 3;
+  top: var(--card-top);
+  left: calc((100% - var(--card-width)) / 2);
+  width: var(--card-width);
+  height: var(--card-height);
+  overflow: hidden;
+  border: 1px solid #dcc5a8;
+  border-radius: 5px;
+  color: #58483e;
+  background:
+    radial-gradient(circle at 12% 12%, #eeb0ae24 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 25%, #eeb0ae24 0 4px, transparent 5px),
+    linear-gradient(135deg, #fff7e9df, #f6e5cfdf),
+    var(--paper-texture) 50% 6% / 500% auto;
+  background-blend-mode: normal, normal, soft-light;
+  box-shadow: 0 2px 9px #674b3438, inset 0 0 18px #b88c5e12;
+  transform: translateY(12%);
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.letter p {
+  position: absolute;
+  inset: 12% 10% auto;
+  margin: 0;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+.letter p span {
+  display: block;
+}
+
+.letter > svg {
+  position: absolute;
+  right: 18%;
+  bottom: 24%;
+  width: 12px;
+  fill: #df747b;
+  transform: rotate(8deg);
+}
+
+.envelope-pocket {
+  position: absolute;
+  /* Front pocket assembly sits above the card. */
+  z-index: 5;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #d8b797;
+  border-radius: 9px;
+  background: transparent;
+  transform-origin: 50% 0;
+}
+
+.envelope-pocket::before {
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  background:
+    linear-gradient(150deg, #f7e5cfdf, #ecd0b3df),
+    var(--paper-texture) 50% 7% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
+  content: "";
+}
+
+.envelope-pocket::after {
+  position: absolute;
+  /* The fold seam sits above the side sheets, but below the foremost sheet. */
+  z-index: 2;
+  inset: 0;
+  background: #8f684a2b;
+  clip-path: polygon(0 0, 50% 57%, 100% 0, 100% .35%, 50% 57.55%, 0 .35%);
+  content: "";
+  pointer-events: none;
+}
+
+.pocket-left,
+.pocket-right,
+.pocket-bottom {
+  position: absolute;
+  inset: 0;
+}
+
+.pocket-left {
+  z-index: 1;
+  background:
+    linear-gradient(135deg, #f8e7d1df, #edcfb0df),
+    var(--paper-texture) 50% 8% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0 0, 50% 57%, 0 100%);
+  filter: drop-shadow(1px .5px .45px #9b704b2d);
+}
+
+.pocket-right {
+  z-index: 1;
+  background:
+    linear-gradient(225deg, #f8e7d1df, #edcfb0df),
+    var(--paper-texture) 50% 8% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(100% 0, 50% 57%, 100% 100%);
+  filter: drop-shadow(-1px .5px .45px #9b704b2d);
+}
+
+.pocket-bottom {
+  /* The bottom triangle is the foremost sheet of paper. */
+  z-index: 3;
+  background:
+    linear-gradient(0deg, var(--pocket-front-deep), var(--pocket-front-light)),
+    var(--paper-texture) 50% 8% / 500% auto;
+  background-blend-mode: soft-light;
+  clip-path: polygon(
+    0 100%,
+    49% 56%,
+    49.55% 54.35%,
+    50% 53.7%,
+    50.45% 54.35%,
+    51% 56%,
+    100% 100%
+  );
+  filter: drop-shadow(0 -1px .55px #8d64432f);
+}
+
+.envelope-pets {
+  position: absolute;
+  z-index: 5;
+  bottom: 3%;
+  left: 50%;
+  width: 24%;
+  height: auto;
+  opacity: 1;
+  transform: translateX(-50%);
+  mix-blend-mode: multiply;
+}
+
+.envelope-blossoms {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+}
+
+.envelope-blossoms i {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 90% 10% 90% 10%;
+  background: #e9a7aa;
+  box-shadow: inset 1px 1px 0 #ffd9d4a8;
+  opacity: .75;
+  transform: rotate(var(--petal-angle));
+}
+
+.envelope-blossoms i:nth-child(1) { left: 17%; bottom: 28%; --petal-angle: 28deg; }
+.envelope-blossoms i:nth-child(2) { left: 23%; bottom: 20%; --petal-angle: -18deg; scale: .72; }
+.envelope-blossoms i:nth-child(3) { right: 17%; bottom: 30%; --petal-angle: -34deg; scale: .88; }
+.envelope-blossoms i:nth-child(4) { right: 24%; bottom: 18%; --petal-angle: 22deg; scale: .68; }
+.envelope-blossoms i:nth-child(5) { left: 48%; bottom: 17%; --petal-angle: 46deg; scale: .58; }
+
+.envelope-pocket::before,
+.pocket-left,
+.pocket-right,
+.pocket-bottom {
+  background-blend-mode: soft-light;
+}
+
+.seal {
+  position: absolute;
+  z-index: 9;
+  top: 42%;
+  left: 50%;
+  display: grid;
+  width: 48px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(#f4dfc7d9, #e8c9a8d9),
+    var(--paper-texture) center / 500% auto;
+  background-blend-mode: soft-light;
+  box-shadow: 0 3px 5px #81514666;
+  clip-path: polygon(50% 100%, 8% 58%, 3% 36%, 10% 17%, 26% 8%, 39% 12%, 50% 27%, 61% 12%, 74% 8%, 90% 17%, 97% 36%, 92% 58%);
+  transform: translate(-50%, -50%);
+}
+
+.seal svg {
+  width: 27px;
+  fill: #d96e6b;
+}
+
+.closed-envelope-art {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  backface-visibility: hidden;
+  will-change: opacity;
+}
+
+.opening-actions {
+  position: absolute;
+  z-index: 10;
+  top: clamp(555px, 69vh, 610px);
+  width: 100%;
+  text-align: center;
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.open-button,
+.story-start {
+  min-height: 52px;
+  border: 1.5px solid #df8f91;
+  border-radius: 999px;
+  color: #754d45;
+  background: #fff0e2f2;
+  box-shadow: inset 0 0 0 3px #fff9f45c, 0 7px 18px #16101a4d;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.open-button {
+  display: inline-flex;
+  width: 200px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 21px;
+  letter-spacing: .12em;
+}
+
+.open-button svg {
+  width: 19px;
+  fill: #ce7275;
+}
+
+.open-button:active,
+.story-start:active {
+  transform: scale(.97);
+}
+
+.opening-actions p {
+  margin: 10px 0 0;
+  color: #e8d5c2;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-shadow: 0 1px 6px #0a0e1b;
+}
+
+.petal-layer {
+  position: absolute;
+  z-index: 16;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.petal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: calc(var(--size) * 1.25);
+  opacity: 0;
+  border-radius: 100% 0 100% 0;
+  background: var(--color);
+  filter: drop-shadow(0 1px 1px #70484e44);
+  transform: rotate(var(--rotate));
+}
+
+.story-actions {
+  position: absolute;
+  z-index: 18;
+  bottom: max(120px, calc(env(safe-area-inset-bottom) + 88px));
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+}
+
+.story-start {
+  width: 215px;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 20px;
+  letter-spacing: .06em;
+}
+
+.story-note {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  width: min(84%, 328px);
+  padding: 34px 28px 30px;
+  border: 1px solid #ead8bd;
+  border-radius: 8px;
+  color: #5e453c;
+  background: #fff8e9f5;
+  box-shadow: 0 20px 50px #21151a70;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: note-in 420ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.story-note::before {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #dbaa9652;
+  border-radius: 5px;
+  content: "";
+  pointer-events: none;
+}
+
+.story-note h2 {
+  margin: 7px 0 16px;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.story-note p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.story-note .note-kicker {
+  color: #b06e69;
+  font-size: 12px;
+  letter-spacing: .3em;
+}
+
+.note-close {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  color: #8a6559;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.scene-active .opening-copy {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+.scene-active .opening-actions {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.scene-active .flap-front {
+  animation: open-flap 1000ms 150ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+.scene-active .seal {
+  animation: seal-away 420ms 120ms ease both;
+}
+
+.scene-active .letter {
+  animation: lift-letter 1800ms 1200ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+.scene-active .envelope-stage {
+  animation: envelope-travel 1900ms 1150ms cubic-bezier(.22, .72, .24, 1) both;
+}
+
+.scene-active .closed-envelope-art {
+  animation: closed-art-away 460ms 120ms ease both;
+}
+
+.scene-active .warm-background {
+  animation: warm-scene 1900ms 520ms cubic-bezier(.4, 0, .3, 1) both;
+}
+
+.scene-active .night-background {
+  animation: warm-night 1700ms 520ms ease both;
+}
+
+.scene-active .ambient-glow {
+  opacity: 0;
+  transition: opacity 1400ms 850ms ease;
+}
+
+.scene-active .petal {
+  animation: petal-drift var(--duration) var(--delay) cubic-bezier(.35, .15, .55, .9) both;
+}
+
+.scene-active .story-actions {
+  animation: story-button-in 800ms 3450ms ease both;
+}
+
+.story-ready .story-actions {
+  pointer-events: auto;
+}
+
+@keyframes open-flap {
+  0% { transform: rotateX(0); z-index: 8; }
+  48% { z-index: 8; }
+  49%, 100% { z-index: 2; }
+  100% { transform: rotateX(-180deg) scaleY(.85); }
+}
+
+@keyframes seal-away {
+  to { opacity: 0; transform: translate(-50%, -45%) scale(.68); }
+}
+
+@keyframes lift-letter {
+  from { transform: translateY(12%) rotate(0); }
+  to { transform: translate(var(--card-open-x), var(--card-open-y)) rotate(0); }
+}
+
+@keyframes envelope-travel {
+  from { transform: translate3d(-50%, 0, 0) rotate(-1.5deg) scale(1); }
+  to { transform: translate3d(-50%, 158px, 0) rotate(var(--envelope-open-angle)) scale(2.1); }
+}
+
+@keyframes closed-art-away {
+  0%, 20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes warm-scene {
+  from { opacity: 0; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes warm-night {
+  to { opacity: 0; transform: scale(1.025); }
+}
+
+@keyframes petal-drift {
+  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(var(--rotate)); }
+  12%, 82% { opacity: .88; }
+  50% { transform: translate(var(--xm), var(--ym)) rotate(calc(var(--rotate) + 190deg)); }
+  100% { opacity: 0; transform: translate(var(--x1), var(--y1)) rotate(calc(var(--rotate) + 410deg)); }
+}
+
+@keyframes story-button-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes note-in {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (min-width: 640px) {
+  .device-preview {
+    display: grid;
+    min-height: 100svh;
+    padding: 30px;
+    place-items: center;
+    background: radial-gradient(circle at 50% 25%, #f8f3ec, #d8d5d1);
+  }
+
+  .storybook {
+    width: 390px;
+    height: 844px;
+    min-height: 0;
+    border: 10px solid #111;
+    border-radius: 54px;
+    box-shadow: 0 0 0 2px #5c5d61, 0 0 0 5px #bab9b6, 0 25px 55px #27221f38;
+  }
+
+  .storybook::after {
+    position: absolute;
+    z-index: 60;
+    top: 12px;
+    left: 50%;
+    width: 112px;
+    height: 30px;
+    border-radius: 20px;
+    background: #050506;
+    content: "";
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-height: 740px) and (max-width: 639px) {
+  .storybook { min-height: 680px; }
+  .opening-copy { top: 88px; }
+  .envelope-stage { top: 270px; width: min(78vw, 300px); }
+  .opening-actions { top: 518px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+  }
+
+  .scene-active .petal-layer {
+    display: none;
+  }
+}
