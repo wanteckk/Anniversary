@@ -1,4 +1,5 @@
-import { useMemo, useState, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import FilmDiary from "./FilmDiary"
 
 const TRANSITION_MS = 4100
 const LETTER_MESSAGE = ["今天是，", "我们在一起", "一周年。"]
@@ -71,7 +72,19 @@ export default function App() {
   const [opened, setOpened] = useState(false)
   const [storyReady, setStoryReady] = useState(false)
   const [noteVisible, setNoteVisible] = useState(false)
+  const [showFilmDiary, setShowFilmDiary] = useState(false)
+  const storyStartRef = useRef<HTMLButtonElement>(null)
+  const diaryWasShownRef = useRef(false)
   const petals = useMemo(createPetals, [])
+
+  useEffect(() => {
+    if (showFilmDiary) {
+      diaryWasShownRef.current = true
+    } else if (diaryWasShownRef.current) {
+      diaryWasShownRef.current = false
+      storyStartRef.current?.focus()
+    }
+  }, [showFilmDiary])
 
   const openEnvelope = () => {
     if (opened) return
@@ -81,10 +94,11 @@ export default function App() {
 
   return (
     <main className="device-preview">
-      <section
-        className={`storybook ${opened ? "scene-active" : ""} ${storyReady ? "story-ready" : ""}`}
-        aria-label="我们的周年纪念"
-      >
+      <div className="phone-shell">
+        {!showFilmDiary && <section
+            className={`storybook ${opened ? "scene-active" : ""} ${storyReady ? "story-ready" : ""}`}
+            aria-label="我们的周年纪念"
+          >
         <div className="night-background" />
         <div className="warm-background" />
         <div className="ambient-glow" />
@@ -146,8 +160,12 @@ export default function App() {
         <div className="story-actions">
           <button
             className="story-start"
+            ref={storyStartRef}
             type="button"
-            onClick={() => setNoteVisible(true)}
+            onClick={() => {
+              setNoteVisible(false)
+              setShowFilmDiary(true)
+            }}
             disabled={!storyReady}
           >
             <span>开启我们的故事</span>
@@ -165,7 +183,13 @@ export default function App() {
             <p>谢谢你，让平凡的每一天都变得值得纪念。</p>
           </div>
         )}
-      </section>
+          </section>}
+        {showFilmDiary && (
+          <div className="scene-fade">
+            <FilmDiary onBack={() => setShowFilmDiary(false)} />
+          </div>
+        )}
+      </div>
     </main>
   )
 }

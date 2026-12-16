@@ -353,7 +353,7 @@ button {
 .envelope-pets {
   position: absolute;
   z-index: 5;
-  bottom: 3%;
+  bottom: 7%;
   left: 50%;
   width: 24%;
   height: auto;
@@ -507,7 +507,7 @@ button {
 .story-actions {
   position: absolute;
   z-index: 18;
-  bottom: max(120px, calc(env(safe-area-inset-bottom) + 88px));
+  bottom: 100px;
   width: 100%;
   opacity: 0;
   pointer-events: none;
@@ -738,4 +738,677 @@ button {
   .scene-active .petal-layer {
     display: none;
   }
+}
+
+/* Film diary: a fixed, tactile darkroom scene. Keep these styles isolated from
+   the envelope scene above so its animation and stacking context remain intact. */
+.film-diary {
+  --diary-ink: #3b241b;
+  --diary-brown: #65432f;
+  --diary-tan: #a77b56;
+  --diary-cream: #f3e3cc;
+  --diary-gold: #e8b978;
+  --diary-pink: #df8b9d;
+  --diary-green: #557c62;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  isolation: isolate;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+  color: var(--diary-cream);
+  background:
+    linear-gradient(180deg, #3b241b6e, #3b241b99),
+    url("/assets/film-desk-background.png") center / cover no-repeat;
+  font-family: "Noto Serif SC", serif;
+  animation: film-diary-in 520ms ease both;
+}
+
+.film-diary::before,
+.film-diary::after,
+.film-dust,
+.film-leak {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.film-diary::before {
+  opacity: .21;
+  background-image:
+    radial-gradient(circle at 20% 30%, #f3e3cc 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, #f3e3cc 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 45% 85%, #e8b978 0 .8px, transparent 1.4px);
+  background-size: 17px 19px, 23px 27px, 31px 29px;
+  mix-blend-mode: screen;
+}
+
+.film-diary::after {
+  background: radial-gradient(ellipse at center, transparent 42%, #1e100c9e 100%);
+  box-shadow: inset 0 0 100px #1d100dcc;
+}
+
+.film-leak {
+  z-index: -2;
+  inset: -12% -8%;
+  opacity: .24;
+  background: radial-gradient(ellipse at 12% 18%, #e8b9788c 0, transparent 26%);
+  filter: blur(18px);
+  transform: rotate(-8deg);
+}
+
+.film-dust {
+  z-index: 2;
+  opacity: .36;
+  background-image:
+    radial-gradient(circle at 8% 22%, #f3e3cc 0 1px, transparent 1.4px),
+    radial-gradient(circle at 83% 19%, #e8b978 0 1px, transparent 1.6px),
+    radial-gradient(circle at 61% 77%, #f3e3cc 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 31% 65%, #a77b56 0 1px, transparent 1.8px);
+  background-size: 137px 191px, 211px 173px, 181px 227px, 257px 199px;
+  animation: film-dust-drift 18s linear infinite;
+}
+
+.film-diary-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  width: min(1180px, calc(100% - 72px));
+  margin: 0 auto;
+  padding: clamp(34px, 7vh, 72px) 0 0;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.film-diary-eyebrow,
+.film-note-kicker {
+  margin: 0;
+  color: var(--diary-gold);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+.film-diary h1 {
+  margin: 10px 0 5px;
+  color: var(--diary-cream);
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 400;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-shadow: 3px 4px 0 #3b241b, 0 0 24px #e8b97824;
+}
+
+.film-diary-subtitle {
+  max-width: 520px;
+  margin: 0;
+  color: #f3e3ccbf;
+  font-size: 13px;
+  letter-spacing: .08em;
+}
+
+.film-diary-back,
+.film-diary-navigation button,
+.film-photo-preview-close {
+  border: 1px solid #f3e3cc80;
+  color: var(--diary-cream);
+  background: #3b241b99;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.film-diary-back {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 3px;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
+.film-diary button:hover:not(:disabled) {
+  border-color: var(--diary-gold);
+  background: #65432fdd;
+}
+
+.film-diary button:active:not(:disabled) { transform: translateY(1px); }
+
+.film-diary button:focus-visible,
+.film-frame-button:focus-visible {
+  outline: 3px solid var(--diary-gold);
+  outline-offset: 4px;
+}
+
+.film-diary-main {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  width: min(1180px, calc(100% - 72px));
+  height: auto;
+  margin: clamp(16px, 4vh, 42px) auto 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 30px;
+}
+
+.film-diary-main::before,
+.film-diary-main::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.film-diary-main::before {
+  top: 7%;
+  right: 4%;
+  width: 88px;
+  height: 116px;
+  border: 7px solid #f3e3cce8;
+  background: #a77b56;
+  box-shadow: 10px 13px 0 #3b241b80;
+  transform: rotate(8deg);
+}
+
+.film-diary-main::after {
+  bottom: 6%;
+  left: 3%;
+  width: 80px;
+  height: 54px;
+  border: 1px solid #e8b97899;
+  background: repeating-linear-gradient(-8deg, transparent 0 8px, #e8b97826 9px 10px), #65432f;
+  box-shadow: 6px 7px 0 #1f120d55;
+  transform: rotate(-12deg);
+}
+
+.film-camera {
+  position: absolute;
+  z-index: 3;
+  top: -4%;
+  left: -5%;
+  width: 260px;
+  aspect-ratio: 1774 / 887;
+  filter: drop-shadow(8px 12px 0 #1f120d4d);
+  transform: rotate(-7deg);
+  animation: camera-settle 700ms 180ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.film-camera-asset {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.film-camera .camera-viewfinder,
+.film-camera .camera-body,
+.film-camera .camera-handle {
+  display: none;
+}
+
+.camera-body {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  width: 124px;
+  height: 72px;
+  border: 4px solid var(--diary-ink);
+  border-radius: 10px 13px 9px 12px;
+  background: var(--diary-green);
+  box-shadow: inset 0 -8px 0 #3b241b30, inset 0 5px 0 #8eaf8d66;
+}
+
+.camera-body::before {
+  position: absolute;
+  top: -17px;
+  left: 31px;
+  width: 54px;
+  height: 18px;
+  border: 4px solid var(--diary-ink);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--diary-green);
+  content: "";
+}
+
+.camera-label {
+  position: absolute;
+  top: 18px;
+  left: 12px;
+  padding: 3px 5px;
+  color: var(--diary-ink);
+  background: var(--diary-cream);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  transform: rotate(-2deg);
+}
+
+.camera-lens {
+  position: absolute;
+  right: -29px;
+  top: 15px;
+  width: 48px;
+  height: 48px;
+  border: 5px solid var(--diary-ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3e3cc, #df8b9d 23%, #65432f 25% 46%, #3b241b 48% 100%);
+  box-shadow: inset 0 0 0 5px #df8b9d;
+}
+
+.camera-shutter {
+  position: absolute;
+  right: 16px;
+  top: -14px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--diary-ink);
+  border-radius: 4px 4px 0 0;
+  background: var(--diary-pink);
+}
+
+.camera-viewfinder {
+  position: absolute;
+  top: 5px;
+  left: 53px;
+  width: 38px;
+  height: 18px;
+  border: 4px solid var(--diary-ink);
+  border-bottom: 0;
+  background: var(--diary-pink);
+}
+
+.camera-handle {
+  position: absolute;
+  right: 13px;
+  bottom: -1px;
+  width: 38px;
+  height: 26px;
+  border: 4px solid var(--diary-ink);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--diary-pink);
+}
+
+.film-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 830px;
+  justify-self: center;
+  min-width: 0;
+  overflow: hidden;
+  overscroll-behavior-x: contain;
+  border: 10px solid var(--diary-brown);
+  border-radius: 2px;
+  background: #3b241b;
+  box-shadow: 0 18px 0 #1e100c55, 0 27px 36px #1e100c55, inset 0 0 0 2px #a77b5666;
+  touch-action: pan-y;
+}
+
+.film-track {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  padding: 24px 30px;
+  align-items: stretch;
+  gap: 14px;
+  cursor: grab;
+  will-change: transform;
+  user-select: none;
+  animation: none;
+}
+
+.film-track:active { cursor: grabbing; }
+
+.film-sprockets {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 16px, var(--diary-cream) 16px 27px, transparent 27px 43px);
+  opacity: .9;
+  pointer-events: none;
+}
+
+.film-sprockets-top { top: 4px; }
+.film-sprockets-bottom { bottom: 4px; }
+
+.film-frame {
+  position: relative;
+  flex: 0 0 clamp(182px, 21vw, 236px);
+  padding: 14px 10px 12px;
+  background: var(--diary-cream);
+  box-shadow: 0 4px 0 #1e100c55;
+  transform: rotate(var(--frame-tilt, -1deg));
+  transition: opacity 220ms ease, transform 220ms ease, background 220ms ease;
+}
+
+.film-frame:nth-of-type(3n) { --frame-tilt: 1.2deg; }
+.film-frame:nth-of-type(4n) { --frame-tilt: -.4deg; }
+.film-frame:not(.is-active) { opacity: .68; }
+.film-frame.is-active { z-index: 1; background: #fff0d9; transform: scale(1.035) rotate(var(--frame-tilt, -1deg)); }
+.film-frame.is-active { animation: film-frame-change 420ms cubic-bezier(.2, .8, .2, 1) both; }
+
+.film-frame-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--diary-ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.film-frame-mount {
+  display: block;
+  aspect-ratio: 1.18;
+  padding: 6px;
+  background: var(--diary-ink);
+  box-shadow: inset 0 0 0 2px #a77b56;
+}
+
+.film-frame-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(.18) saturate(.85) contrast(1.05);
+  pointer-events: none;
+}
+
+.film-frame-caption {
+  display: block;
+  padding-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+.film-diary-note {
+  position: relative;
+  z-index: 4;
+  width: min(100%, 460px);
+  justify-self: center;
+  min-height: 230px;
+  padding: 34px 30px 30px;
+  color: var(--diary-ink);
+  background:
+    linear-gradient(175deg, #f3e3ccf2, #e8b978e6),
+    repeating-linear-gradient(0deg, transparent 0 22px, #a77b5633 23px 24px);
+  box-shadow: 10px 14px 0 #1e100c42, 0 22px 28px #1e100c55;
+  transform: rotate(2.5deg);
+  animation: film-note-change 420ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.film-diary-note::before,
+.film-diary-note::after {
+  position: absolute;
+  top: -13px;
+  width: 72px;
+  height: 27px;
+  background: #f3e3cc8c;
+  box-shadow: 0 1px 0 #fff8e766;
+  content: "";
+}
+
+.film-diary-note::before { left: 24px; transform: rotate(-5deg); }
+.film-diary-note::after { right: 21px; transform: rotate(8deg); }
+
+.film-diary-note h2 {
+  margin: 8px 0 15px;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.film-note-kicker { color: #9a5a58; }
+.film-note-copy { margin: 0; font-size: 14px; line-height: 1.85; }
+
+.film-note-meta {
+  display: flex;
+  margin: 22px 0 0;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  color: #65432f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.film-note-meta span + span::before { margin-right: 14px; content: "•"; }
+
+.film-diary-navigation {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  width: min(700px, calc(100% - 72px));
+  margin: clamp(18px, 3vh, 30px) auto 0;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.film-diary-navigation button {
+  min-height: 35px;
+  padding: 0 11px;
+  border-radius: 2px;
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.film-diary-navigation button:disabled { cursor: not-allowed; opacity: .34; }
+
+.film-diary-dots { display: flex; align-items: center; gap: 8px; }
+
+.film-diary-dots button {
+  position: relative;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.film-diary-dots button::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--diary-cream);
+  border-radius: 50%;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.film-diary-dots button.is-active::before { border-color: var(--diary-gold); background: var(--diary-gold); box-shadow: 0 0 0 3px #e8b97833; }
+
+.film-photo-preview {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  padding: 28px;
+  place-items: center;
+  background: #1e100ce6;
+  backdrop-filter: blur(5px);
+  animation: film-preview-in 220ms ease both;
+}
+
+.film-photo-preview-card {
+  position: relative;
+  max-width: min(86vw, 760px);
+  max-height: 86vh;
+  padding: 12px 12px 34px;
+  background: var(--diary-cream);
+  box-shadow: 0 22px 55px #0008;
+  transform: rotate(-1.5deg);
+}
+
+.film-photo-preview-card img { display: block; max-width: 100%; max-height: calc(86vh - 60px); object-fit: contain; }
+
+.film-photo-preview-close {
+  position: absolute;
+  top: -17px;
+  right: -17px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  place-items: center;
+  font-size: 24px;
+  line-height: 1;
+}
+
+@keyframes film-diary-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes film-preview-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes camera-settle { from { opacity: 0; transform: translateY(-18px) rotate(-12deg); } to { opacity: 1; transform: rotate(-7deg); } }
+@keyframes film-dust-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(18px, -12px, 0); } }
+@keyframes film-track-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes film-frame-change { from { opacity: .42; } to { opacity: 1; } }
+@keyframes film-note-change { from { opacity: 0; transform: translateY(12px) rotate(2.5deg); } to { opacity: 1; transform: translateY(0) rotate(2.5deg); } }
+@keyframes film-note-change-mobile { from { opacity: 0; transform: translate(-50%, 12px) rotate(1deg); } to { opacity: 1; transform: translate(-50%, 0) rotate(1deg); } }
+
+@media (max-width: 900px) {
+  .film-diary-header,
+  .film-diary-main { width: min(100% - 44px, 760px); }
+  .film-diary-main { gap: 28px; }
+  .film-camera { left: -2%; width: 200px; transform: scale(.82) rotate(-7deg); transform-origin: left top; }
+  .film-frame { flex-basis: 184px; }
+  .film-diary-note { padding: 29px 22px; }
+  .film-diary-note h2 { font-size: 28px; }
+}
+
+@media (max-width: 640px) {
+  .film-diary {
+    overflow-x: hidden;
+    overflow-y: auto;
+    background:
+      linear-gradient(180deg, #3b241b2a, #3b241b52),
+      url("/assets/film-desk-background-mobile.png") center top / cover no-repeat;
+  }
+}
+
+  .film-diary-eyebrow { font-size: 9px; letter-spacing: .2em; }
+  .film-diary h1 { margin: 10px 0 8px; font-size: clamp(43px, 13vw, 58px); }
+  .film-diary-subtitle { max-width: none; font-size: 12px; line-height: 1.55; }
+  .film-diary-back {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    place-items: center;
+    font-size: 0;
+  }
+  .film-diary-back::after { content: "↩"; font-size: 17px; }
+  .film-diary-main {
+    position: absolute;
+    top: 212px;
+    right: 0;
+    bottom: 92px;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .film-camera {
+    top: 80px;
+    left: -24px;
+    width: 110px;
+    transform: rotate(-7deg);
+    transform-origin: left center;
+  }
+  .film-viewport {
+    position: absolute;
+    top: 70px;
+    left: 74px;
+    width: calc(100% - 74px);
+    height: 190px;
+    margin: 0;
+    border-width: 6px;
+    border-radius: 0;
+    box-shadow: 0 12px 20px #1e100c66;
+  }
+  .film-track { gap: 8px; padding: 17px 16px; }
+  .film-frame { flex-basis: 150px; padding: 10px 7px 9px; }
+  .film-frame-caption { padding-top: 6px; font-size: 8px; }
+  .film-diary-note {
+    position: absolute;
+    top: 280px;
+    left: 50%;
+    width: calc(100% - 62px);
+    min-height: 210px;
+    margin: 0;
+    padding: 26px 23px 22px;
+    transform: translateX(-50%) rotate(1deg);
+    animation-name: film-note-change-mobile;
+  }
+  .film-diary-note h2 { margin: 8px 0 12px; font-size: 28px; }
+  .film-note-copy { font-size: 13px; line-height: 1.7; }
+  .film-note-meta { margin-top: 15px; font-size: 9px; }
+  .film-diary-navigation {
+    position: absolute;
+    z-index: 10;
+    right: 0;
+    bottom: 22px;
+    left: 0;
+    display: flex;
+    width: 100%;
+    margin: 0;
+    gap: 0;
+  }
+  .film-diary-navigation > button:first-child,
+  .film-diary-navigation > button:last-child {
+    position: absolute;
+    top: -150px;
+    width: 38px;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--diary-ink);
+    background: var(--diary-cream);
+    box-shadow: 0 5px 10px #1e100c44;
+    font-size: 0;
+  }
+  .film-diary-navigation > button:first-child { left: 14px; }
+  .film-diary-navigation > button:last-child { right: 14px; }
+  .film-diary-navigation > button:first-child::after { content: "‹"; font-size: 34px; line-height: 1; }
+  .film-diary-navigation > button:last-child::after { content: "›"; font-size: 34px; line-height: 1; }
+  .film-diary-dots { gap: 5px; }
+  .film-diary-dots button { width: 32px; min-height: 32px; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .film-diary,
+  .film-dust,
+  .film-camera,
+  .film-photo-preview,
+  .film-frame,
+  .film-diary-note,
+  .film-track {
+    animation: none;
+    transition: none;
+  }
+
+  .film-track { will-change: auto; }
+  .film-diary button { transition: none; }
 }
